@@ -1,0 +1,20 @@
+{
+    "configurations": [
+        {
+            "name": "windows-gcc-x64",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "C:/OpenCV-MinGW-Build-OpenCV-4.5.0-with-contrib/include",
+                "C:/OpenCV-MinGW-Build-OpenCV-4.5.0-with-contrib/include/opencv2"
+            ],
+            "compilerPath": "C:/mingw64/bin/g++.exe",
+            "cStandard": "${default}",
+            "cppStandard": "${default}",
+            "intelliSenseMode": "windows-gcc-x64",
+            "compilerArgs": [
+                ""
+            ]
+        }
+    ],
+    "version": 4
+}

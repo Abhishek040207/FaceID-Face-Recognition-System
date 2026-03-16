@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FaceID — Identity Recognition System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ─── BACKGROUND GRID ─────────────────────────── -->
+  <div class="grid-bg"></div>
+  <div class="scanline"></div>
+
+  <!-- ─── HEADER ──────────────────────────────────── -->
+  <header>
+    <div class="logo">
+      <span class="logo-bracket">[</span>
+      FACE<span class="accent">ID</span>
+      <span class="logo-bracket">]</span>
+    </div>
+    <div class="header-sub">BIOMETRIC IDENTITY RECOGNITION SYSTEM v1.0</div>
+    <div class="status-bar">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">SYSTEM READY</span>
+    </div>
+  </header>
+
+  <!-- ─── MAIN LAYOUT ─────────────────────────────── -->
+  <main>
+
+    <!-- LEFT: Camera Panel -->
+    <section class="panel camera-panel">
+      <div class="panel-label">// LIVE FEED</div>
+
+      <!-- Camera viewport with scan animation -->
+      <div class="cam-wrapper" id="camWrapper">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="overlay"></canvas> <!-- face box drawn here -->
+        <div class="scan-line" id="scanLine"></div>
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
+        <div class="cam-idle-msg" id="camIdleMsg">CAMERA OFFLINE</div>
+      </div>
+
+      <!-- Hidden canvas used for capturing the still frame -->
+      <canvas id="captureCanvas" style="display:none;"></canvas>
+
+      <!-- Camera controls -->
+      <div class="btn-row">
+        <button class="btn btn-primary" id="startCamBtn" onclick="startCamera()">
+          ▶ START CAMERA
+        </button>
+        <button class="btn btn-capture" id="captureBtn" onclick="captureAndRecognize()" disabled>
+          ◉ CAPTURE &amp; IDENTIFY
+        </button>
+        <button class="btn btn-secondary" id="stopCamBtn" onclick="stopCamera()" disabled>
+          ■ STOP
+        </button>
+      </div>
+
+      <!-- Loading indicator shown while backend processes image -->
+      <div class="processing" id="processing" style="display:none;">
+        <div class="spinner"></div>
+        <span>PROCESSING BIOMETRIC DATA...</span>
+      </div>
+    </section>
+
+    <!-- RIGHT: Result / Registration Panel -->
+    <section class="panel result-panel">
+      <div class="panel-label">// IDENTITY OUTPUT</div>
+
+      <!-- Default idle state -->
+      <div id="idleState" class="state-block">
+        <div class="idle-icon">⬡</div>
+        <p class="idle-text">Awaiting facial scan.<br>Start camera and capture to identify.</p>
+        <div class="pulse-ring"></div>
+      </div>
+
+      <!-- Recognized user card -->
+      <div id="recognizedState" class="state-block" style="display:none;">
+        <div class="result-header">
+          <span class="result-status ok">✔ IDENTITY VERIFIED</span>
+        </div>
+        <div class="user-card">
+          <div class="user-avatar" id="userAvatar">?</div>
+          <div class="user-details">
+            <div class="detail-row">
+              <span class="detail-label">NAME</span>
+              <span class="detail-value" id="resName">—</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">AGE</span>
+              <span class="detail-value" id="resAge">—</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">DEPT</span>
+              <span class="detail-value" id="resDept">—</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">CONF</span>
+              <span class="detail-value" id="resConf">—</span>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-secondary" style="margin-top:1.5rem;" onclick="resetUI()">
+          ↺ SCAN AGAIN
+        </button>
+      </div>
+
+      <!-- Unknown face — show registration form -->
+      <div id="registerState" class="state-block" style="display:none;">
+        <div class="result-header">
+          <span class="result-status warn">⚠ UNKNOWN IDENTITY</span>
+        </div>
+        <p class="reg-intro">Face not found in database.<br>Register to add your profile.</p>
+
+        <!-- Registration form — no <form> tag, uses button onclick -->
+        <div class="reg-form">
+          <div class="field-group">
+            <label for="regName">FULL NAME</label>
+            <input type="text" id="regName" placeholder="e.g. Arjun Sharma" maxlength="50"/>
+          </div>
+          <div class="field-group">
+            <label for="regAge">AGE</label>
+            <input type="number" id="regAge" placeholder="e.g. 20" min="1" max="120"/>
+          </div>
+          <div class="field-group">
+            <label for="regDept">DEPARTMENT</label>
+            <input type="text" id="regDept" placeholder="e.g. Computer Science" maxlength="60"/>
+          </div>
+          <button class="btn btn-primary" id="registerBtn" onclick="registerUser()">
+            ✚ REGISTER IDENTITY
+          </button>
+        </div>
+
+        <!-- Registration progress -->
+        <div class="processing" id="regProcessing" style="display:none;">
+          <div class="spinner"></div>
+          <span>SAVING IDENTITY TO DATABASE...</span>
+        </div>
+
+        <div id="regSuccess" class="reg-success" style="display:none;">
+          ✔ REGISTRATION COMPLETE
+        </div>
+      </div>
+
+      <!-- Log output at bottom -->
+      <div class="log-box" id="logBox">
+        <div class="log-label">// SYSTEM LOG</div>
+        <div id="logOutput"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ─── FOOTER ───────────────────────────────────── -->
+  <footer>
+    FaceID System &nbsp;|&nbsp; OpenCV + LBPH Algorithm &nbsp;|&nbsp; B.Tech CS Project
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

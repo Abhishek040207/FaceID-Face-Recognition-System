@@ -1,0 +1,5 @@
+backend/server
+backend/server.exe
+dataset/
+user_data/users.json
+*.o
